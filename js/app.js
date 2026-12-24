@@ -101,7 +101,20 @@
     });
   });
 
+  // 1/1〜1/7(日本時間)だけ、年始の一言を共有文と説明の下に出す。ほかの日は何も変わらない
+  function newYear() {
+    var j = new Date(Date.now() + 9 * 3600e3);
+    return j.getUTCMonth() === 0 && j.getUTCDate() <= 7;
+  }
+  if (newYear()) {
+    var ny = document.createElement("p");
+    ny.className = "site-lead";
+    ny.textContent = "お正月の運試しに。1等が出るまで、お金を使わずに回せます";
+    document.querySelector(".site-header").appendChild(ny);
+  }
+
   function share(text) {
+    if (newYear()) text = "お正月の運試し。" + text;
     var url = "https://x.com/intent/tweet?text=" + encodeURIComponent(text);
     window.open(url, "_blank", "noopener");
   }
