@@ -153,6 +153,9 @@ a { color: var(--accent); }
   font-size: 14px;
 }
 .result-banner strong { font-size: 16px; }
+.rehearsal { border-color: var(--accent); }
+.rehearsal .result-banner { margin: 12px 0; }
+.rehearsal .btn-share { width: 100%; }
 
 .stats { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; }
 .stat {

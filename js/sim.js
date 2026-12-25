@@ -103,6 +103,26 @@
     return bought;
   }
 
+  /*
+   * 10枚セットを1つ引く(番号の下1けたが0〜9でそろうセット)。
+   * いちばん下の等級(下1けたで決まる、確率1/10)は必ず1枚当たる。ほかの等級は1枚ずつの確率で引く。
+   * 戻り値: { won: 当たった金額, hits: 等級ごとの本数 }
+   */
+  function tenSet(prepared, rng) {
+    rng = rng || Math.random;
+    var tiers = prepared.entry.tiers, last = tiers.length - 1;
+    var hits = tiers.map(function () { return 0; });
+    var won = tiers[last].prize;
+    hits[last] = 1;
+    for (var t = 0; t < 10; t++) {
+      var r = rng();
+      for (var k = 0; k < last; k++) {
+        if (r < prepared.cum[k]) { hits[k]++; won += tiers[k].prize; break; }
+      }
+    }
+    return { won: won, hits: hits };
+  }
+
   /* ---------- ガチャ ---------- */
 
   // 1回分の「当たりが出るまでの回数」をくじ引き(天井 pity: 0 = なし)
@@ -148,6 +168,7 @@
   var api = {
     prepare: prepare,
     createRun: createRun,
+    tenSet: tenSet,
     buy: buy,
     pullsUntilHit: pullsUntilHit,
     gachaCrowd: gachaCrowd,

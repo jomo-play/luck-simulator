@@ -113,8 +113,48 @@
     document.querySelector(".site-header").appendChild(ny);
   }
 
+  // 12/26〜12/31(日本時間)だけ、いちばん上に「10枚だけ予行練習」を出す。下の累計とは混ぜない
+  function yearEnd() {
+    var j = new Date(Date.now() + 9 * 3600e3);
+    return j.getUTCMonth() === 11 && j.getUTCDate() >= 26;
+  }
+  function buildRehearsal() {
+    var entry = DATA.filter(function (e) { return e.id === "nenmatsu_jumbo_2026"; })[0];
+    if (!yearEnd() || !entry) return;
+    var p = Sim.prepare(entry), sets = 0, total = 0;
+    var card = document.createElement("div");
+    card.className = "card rehearsal";
+    card.innerHTML =
+      '<h2 class="card-title">大みそかの抽せんの前に、10枚だけ予行練習</h2>' +
+      '<p class="info-edition">お金は使いません。10枚セット(3,000円分)を1つ引いて、いくら当たるかを見ます。</p>' +
+      '<button class="btn btn-primary btn-big" type="button" id="btn-rehearsal">10枚引いてみる</button>' +
+      '<div class="result-banner" id="rehearsal-result" aria-live="polite" hidden></div>' +
+      '<button class="btn btn-share" type="button" id="share-rehearsal" hidden>この結果をXで共有</button>' +
+      '<p class="info-edition">確率は下の「' + entry.name + '」の公式の本数から計算。10枚セットは番号の下1けたが0〜9でそろうので、' +
+      entry.tiers[entry.tiers.length - 1].name + "の300円が必ず1枚入ります。</p>";
+    var panel = $("panel-lottery");
+    panel.insertBefore(card, panel.firstChild);
+    var last = null;
+    $("btn-rehearsal").addEventListener("click", function () {
+      last = Sim.tenSet(p);
+      sets++; total += last.won;
+      var names = [];
+      last.hits.forEach(function (h, i) { if (h) names.push(entry.tiers[i].name + " " + h + "枚"); });
+      var box = $("rehearsal-result");
+      box.hidden = false;
+      box.innerHTML = "<strong>当たったのは " + yen(last.won) + "</strong><br>" + names.join("・") +
+        (sets > 1 ? "<br>ここまで" + num(sets) + "セット: " + yen(sets * 3000) + "分で " + yen(total) : "");
+      $("btn-rehearsal").textContent = "もう1セット引く";
+      $("share-rehearsal").hidden = false;
+    });
+    $("share-rehearsal").addEventListener("click", function () {
+      share("予行練習で10枚(3,000円分)引いたら、当たったのは" + yen(last.won) + "。お金は使っていません。\n#当たるまで回す機 (非公式シミュレーター)");
+    });
+  }
+
   function share(text) {
     if (newYear()) text = "お正月の運試し。" + text;
+    text += "\nhttps://jomo-play.github.io/luck-simulator/";
     var url = "https://x.com/intent/tweet?text=" + encodeURIComponent(text);
     window.open(url, "_blank", "noopener");
   }
@@ -536,6 +576,7 @@
   ["g-rate", "g-cost", "g-pity"].forEach(function (id) { var v = load(id, null); if (v !== null && v !== "") $(id).value = v; });
 
   buildChips();
+  buildRehearsal();
   renderSources();
   var hashId = (location.hash || "").slice(1);
   var startId = DATA.some(function (e) { return e.id === hashId; }) ? hashId : load("lottery", DATA[0] && DATA[0].id);
